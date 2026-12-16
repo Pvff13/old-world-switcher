@@ -8,16 +8,20 @@ import java.util.List;
 import net.runelite.api.Client;
 import net.runelite.api.SpritePixels;
 import net.runelite.api.gameval.SpriteID;
+import net.runelite.client.util.ImageUtil;
 
 /**
- * The sprites the old login world switcher was drawn with. They are still in the game cache:
- * sl_back holds the 88x19 world tiles (even frames free, odd frames members), sl_flags the 17x19
- * flags (by location id, members versions 29 frames on), sl_arrows the sort buttons and sl_stars the
- * legend stars.
+ * The sprites the old login world switcher was drawn with. The flags (sl_flags, 17x19, by location
+ * id, members versions 29 frames on), sort buttons (sl_arrows) and legend stars (sl_stars) are still
+ * in the game cache. The 88x19 world tiles (sl_back; even frames free, odd frames members) are
+ * bundled: a December 2026 game update cut that sprite into 16px frames, which misaligned every tile
+ * and dropped the last three.
  */
 class SwitcherSprites
 {
 	static final int FLAGS_PER_SET = 29;
+	static final int TILE_FRAMES = 18;
+	private static final int TILE_H = 19;
 
 	final List<BufferedImage> tiles;
 	// tiles with the old 50% white hover wash already applied
@@ -57,12 +61,23 @@ class SwitcherSprites
 		List<BufferedImage> left = frames(client, SpriteID.LEFTARROW);
 		List<BufferedImage> right = frames(client, SpriteID.RIGHTARROW);
 		return new SwitcherSprites(
-			frames(client, SpriteID.SL_BACK),
+			bundledTiles(),
 			frames(client, SpriteID.SL_FLAGS),
 			frames(client, SpriteID.SL_ARROWS),
 			frames(client, SpriteID.SL_STARS),
 			left.isEmpty() ? null : left.get(0),
 			right.isEmpty() ? null : right.get(0));
+	}
+
+	static List<BufferedImage> bundledTiles()
+	{
+		BufferedImage sheet = ImageUtil.loadImageResource(SwitcherSprites.class, "world_tiles.png");
+		List<BufferedImage> out = new ArrayList<>();
+		for (int i = 0; i < TILE_FRAMES; i++)
+		{
+			out.add(sheet.getSubimage(0, i * TILE_H, sheet.getWidth(), TILE_H));
+		}
+		return out;
 	}
 
 	static BufferedImage frame(List<BufferedImage> frames, int i)
