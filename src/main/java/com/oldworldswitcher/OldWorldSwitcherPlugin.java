@@ -175,11 +175,19 @@ public class OldWorldSwitcherPlugin extends Plugin
 				worldService.refresh();
 				message = "The world list hasn't loaded yet. Close this and try again in a moment.";
 			}
+			else
+			{
+				worlds = new WorldFilter(config).visible(worlds);
+				if (worlds.isEmpty())
+				{
+					message = "Every world is hidden by the plugin's Hide worlds settings.";
+				}
+			}
 
 			SwitcherSprites sprites;
 			try
 			{
-				sprites = SwitcherSprites.load(client);
+				sprites = SwitcherSprites.load(client, frame -> TileColours.forFrame(config, frame));
 			}
 			catch (RuntimeException ex)
 			{

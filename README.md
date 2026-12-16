@@ -17,6 +17,10 @@ Deadman, Beta, Fresh Start and other special worlds keep their old tile colours 
 - **Shift for new switcher** - hold Shift while clicking the world button to open the game's new
   world switcher instead.
 - **Open hotkey** - opens the old list on the login screen.
+- **Hide worlds** - leave worlds out of the list by type (free, members, PvP, Deadman, Hardcore, skill
+  total and so on) or by number, such as `301, 330-335`.
+- **Tile colours** - pick your own tile colour for each type of world. Reset a colour to get the
+  original tile back.
 - **Log clicks** - writes every login-screen click position to the client log, in case the world
   button area ever needs adjusting.
 

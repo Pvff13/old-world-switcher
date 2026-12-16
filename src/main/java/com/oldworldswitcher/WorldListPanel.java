@@ -16,13 +16,11 @@ import java.awt.event.MouseWheelEvent;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Consumer;
 import javax.swing.JComponent;
 import net.runelite.client.ui.FontManager;
 import net.runelite.http.api.worlds.World;
-import net.runelite.http.api.worlds.WorldType;
 
 /**
  * A replica of the login world switcher from before the November 2026 update, drawn with the
@@ -420,7 +418,7 @@ class WorldListPanel extends JComponent
 			g.fillRect(r.x, r.y, r.width, r.height);
 		}
 
-		boolean members = isMembers(w);
+		boolean members = TileType.isMembers(w);
 		BufferedImage flag = null;
 		if (w.getRegion() != null && w.getRegion().getId() < SwitcherSprites.FLAGS_PER_SET)
 		{
@@ -433,7 +431,16 @@ class WorldListPanel extends JComponent
 
 		// deadman tiles are black, so the number goes red there
 		g.setFont(bold12);
-		Color numberColour = frame == 4 || frame == 5 ? Color.RED : Color.BLACK;
+		Color picked = sprites.tileColours[frame];
+		Color numberColour;
+		if (TileType.ofFrame(frame) == TileType.DEADMAN)
+		{
+			numberColour = picked == null ? Color.RED : picked;
+		}
+		else
+		{
+			numberColour = picked == null || hovered ? Color.BLACK : TileColours.textOn(picked);
+		}
 		centred(g, String.valueOf(w.getId()), r.x + 15, r.y + TILE_H / 2 + 5, numberColour);
 
 		String players = w.getPlayers() < 0 ? "OFF" : w.getPlayers() > 1980 ? "FULL" : String.valueOf(w.getPlayers());
@@ -444,50 +451,7 @@ class WorldListPanel extends JComponent
 	// Which sl_back frame a world uses; even frames are free worlds, odd frames members.
 	static int tileFrame(World w)
 	{
-		EnumSet<WorldType> t = w.getTypes() == null ? EnumSet.noneOf(WorldType.class) : w.getTypes();
-		int base;
-		if (t.contains(WorldType.BETA_WORLD))
-		{
-			base = 14;
-		}
-		else if (t.contains(WorldType.DEADMAN))
-		{
-			base = 4;
-		}
-		else if (t.contains(WorldType.FRESH_START_WORLD))
-		{
-			base = 12;
-		}
-		else if (t.contains(WorldType.TOURNAMENT))
-		{
-			base = 8;
-		}
-		else if (t.contains(WorldType.QUEST_SPEEDRUNNING))
-		{
-			base = 10;
-		}
-		else if (t.contains(WorldType.NOSAVE_MODE))
-		{
-			base = 6;
-		}
-		else if (t.contains(WorldType.HARDCORE_MAIN))
-		{
-			base = 16;
-		}
-		else if (t.contains(WorldType.PVP) || t.contains(WorldType.HIGH_RISK) || t.contains(WorldType.BOUNTY))
-		{
-			base = 2;
-		}
-		else
-		{
-			base = 0;
-		}
-		return base + (isMembers(w) ? 1 : 0);
-	}
-
-	private static boolean isMembers(World w)
-	{
-		return w.getTypes() != null && w.getTypes().contains(WorldType.MEMBERS);
+		return TileType.of(w).baseFrame + (TileType.isMembers(w) ? 1 : 0);
 	}
 
 	private void paintArrow(Graphics2D g, BufferedImage img, Rectangle r, String fallback)

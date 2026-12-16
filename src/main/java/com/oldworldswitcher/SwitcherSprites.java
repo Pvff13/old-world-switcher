@@ -1,10 +1,12 @@
 package com.oldworldswitcher;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.IntFunction;
 import net.runelite.api.Client;
 import net.runelite.api.SpritePixels;
 import net.runelite.api.gameval.SpriteID;
@@ -24,6 +26,8 @@ class SwitcherSprites
 	private static final int TILE_H = 19;
 
 	final List<BufferedImage> tiles;
+	// the colour each tile was recoloured to, or null for the original
+	final Color[] tileColours = new Color[TILE_FRAMES];
 	// tiles with the old 50% white hover wash already applied
 	final List<BufferedImage> hoverTiles;
 	final List<BufferedImage> flags;
@@ -32,9 +36,16 @@ class SwitcherSprites
 	final BufferedImage leftArrow;
 	final BufferedImage rightArrow;
 
-	SwitcherSprites(List<BufferedImage> tiles, List<BufferedImage> flags, List<BufferedImage> sortArrows,
-		List<BufferedImage> stars, BufferedImage leftArrow, BufferedImage rightArrow)
+	SwitcherSprites(List<BufferedImage> originalTiles, IntFunction<Color> colours, List<BufferedImage> flags,
+		List<BufferedImage> sortArrows, List<BufferedImage> stars, BufferedImage leftArrow, BufferedImage rightArrow)
 	{
+		List<BufferedImage> tiles = new ArrayList<>();
+		for (int i = 0; i < originalTiles.size(); i++)
+		{
+			Color c = colours.apply(i);
+			tileColours[i] = c;
+			tiles.add(c == null ? originalTiles.get(i) : TileColours.recolour(originalTiles.get(i), c));
+		}
 		this.tiles = tiles;
 		this.flags = flags;
 		this.sortArrows = sortArrows;
@@ -51,17 +62,18 @@ class SwitcherSprites
 
 	static SwitcherSprites empty()
 	{
-		return new SwitcherSprites(Collections.emptyList(), Collections.emptyList(), Collections.emptyList(),
+		return new SwitcherSprites(Collections.emptyList(), i -> null, Collections.emptyList(), Collections.emptyList(),
 			Collections.emptyList(), null, null);
 	}
 
 	// must run on the client thread
-	static SwitcherSprites load(Client client)
+	static SwitcherSprites load(Client client, IntFunction<Color> colours)
 	{
 		List<BufferedImage> left = frames(client, SpriteID.LEFTARROW);
 		List<BufferedImage> right = frames(client, SpriteID.RIGHTARROW);
 		return new SwitcherSprites(
 			bundledTiles(),
+			colours,
 			frames(client, SpriteID.SL_FLAGS),
 			frames(client, SpriteID.SL_ARROWS),
 			frames(client, SpriteID.SL_STARS),
