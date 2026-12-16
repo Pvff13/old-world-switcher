@@ -4,7 +4,7 @@ Brings back the login screen world switcher from before the November 2026 update
 
 Clicking the world button on the login screen opens the old list instead of the new paged one with
 filters: every world as a tile with its number, flag, player count and star, in columns across the
-screen. It is drawn with the old switcher's own sprites, which are still in the game cache, so PvP,
+screen. It is drawn with the old switcher's own sprites (the world tiles are bundled with the plugin), so PvP,
 Deadman, Beta, Fresh Start and other special worlds keep their old tile colours and icons.
 
 - Sort by world, players, location or type with the red/green arrows in the header.
