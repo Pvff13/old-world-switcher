@@ -7,7 +7,8 @@ filters: every world as a tile with its number, flag, player count and star, in 
 screen. It is drawn with the old switcher's own sprites (the world tiles are bundled with the plugin), so PvP,
 Deadman, Beta, Fresh Start and other special worlds keep their old tile colours and icons.
 
-- Sort by world, players, location or type with the red/green arrows in the header.
+- Sort by world, players, location or type with the red/green arrows in the header. The last sort is
+  remembered.
 - Scroll through the columns with the side arrows, the mouse wheel or the Left/Right keys.
 - Hover a world to see its activity.
 - Click a world to switch to it. Escape or Cancel closes the list.

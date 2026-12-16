@@ -197,11 +197,19 @@ public class OldWorldSwitcherPlugin extends Plugin
 
 			WorldListPanel panel = new WorldListPanel(worlds, sprites,
 				client.getCanvasWidth(), client.getCanvasHeight(), message,
+				config.sort(), config.sortAscending(), this::saveSort,
 				this::select, () -> SwingUtilities.invokeLater(this::close));
 
 			Canvas canvas = client.getCanvas();
 			SwingUtilities.invokeLater(() -> show(panel, canvas));
 		});
+	}
+
+	// remembered so the list opens the way it was last sorted
+	private void saveSort(WorldSort sort, boolean ascending)
+	{
+		config.setSort(sort);
+		config.setSortAscending(ascending);
 	}
 
 	private void show(WorldListPanel panel, Canvas canvas)

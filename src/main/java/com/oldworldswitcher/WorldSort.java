@@ -3,7 +3,7 @@ package com.oldworldswitcher;
 import java.util.Comparator;
 import net.runelite.http.api.worlds.World;
 
-enum WorldSort
+public enum WorldSort
 {
 	WORLD("World", Comparator.comparingInt(World::getId)),
 	PLAYERS("Players", Comparator.comparingInt(World::getPlayers)),

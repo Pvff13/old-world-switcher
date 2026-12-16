@@ -295,4 +295,41 @@ public interface OldWorldSwitcherConfig extends Config
 		section = COLOUR_SECTION
 	)
 	Color noSaveColour();
+
+	// The last sort picked in the list's header; saved by the plugin, not shown in the settings.
+	@ConfigItem(
+		keyName = "sort",
+		name = "Sort",
+		description = "The last sort used.",
+		hidden = true
+	)
+	default WorldSort sort()
+	{
+		return WorldSort.WORLD;
+	}
+
+	@ConfigItem(
+		keyName = "sort",
+		name = "",
+		description = ""
+	)
+	void setSort(WorldSort sort);
+
+	@ConfigItem(
+		keyName = "sortAscending",
+		name = "Sort ascending",
+		description = "The last sort direction used.",
+		hidden = true
+	)
+	default boolean sortAscending()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "sortAscending",
+		name = "",
+		description = ""
+	)
+	void setSortAscending(boolean ascending);
 }

@@ -17,6 +17,7 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import javax.swing.JComponent;
 import net.runelite.client.ui.FontManager;
@@ -47,6 +48,7 @@ class WorldListPanel extends JComponent
 	private final SwitcherSprites sprites;
 	private final Consumer<World> onSelect;
 	private final Runnable onClose;
+	private final BiConsumer<WorldSort, Boolean> onSort;
 	private final String message;
 
 	private final int logicalWidth;
@@ -55,8 +57,8 @@ class WorldListPanel extends JComponent
 	private final Font bold12 = FontManager.getRunescapeBoldFont();
 
 	private List<World> sorted = Collections.emptyList();
-	private WorldSort sort = WorldSort.WORLD;
-	private boolean ascending = true;
+	private WorldSort sort;
+	private boolean ascending;
 	// the first column shown; the arrows move it one column at a time
 	private int firstColumn;
 	private int hover = -1;
@@ -71,7 +73,8 @@ class WorldListPanel extends JComponent
 	private int gridTop;
 
 	WorldListPanel(List<World> worlds, SwitcherSprites sprites, int logicalWidth, int logicalHeight,
-		String message, Consumer<World> onSelect, Runnable onClose)
+		String message, WorldSort sort, boolean ascending, BiConsumer<WorldSort, Boolean> onSort,
+		Consumer<World> onSelect, Runnable onClose)
 	{
 		this.allWorlds = worlds;
 		this.sprites = sprites;
@@ -80,6 +83,9 @@ class WorldListPanel extends JComponent
 		this.message = message;
 		this.onSelect = onSelect;
 		this.onClose = onClose;
+		this.sort = sort;
+		this.ascending = ascending;
+		this.onSort = onSort;
 		setOpaque(true);
 		setFocusable(true);
 		resort();
@@ -280,6 +286,7 @@ class WorldListPanel extends JComponent
 	{
 		sort = s;
 		ascending = asc;
+		onSort.accept(s, asc);
 		resort();
 		firstColumn = 0;
 		hover = -1;
